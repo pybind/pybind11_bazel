@@ -166,11 +166,10 @@ def pybind_extension(
             "//conditions:default": ["-fvisibility=hidden"],
         }),
         features = features + PYBIND_FEATURES,
-        linkopts = linkopts + select({
-            "@platforms//os:osx": ["-undefined", "dynamic_lookup"],
-            Label("@pybind11//:msvc_compiler"): [],
-            "//conditions:default": ["-Wl,-Bsymbolic"],
-        }),
+        # This target is Windows-only. -Bsymbolic is an ELF option: a DLL
+        # already binds references to its own symbols at link time, and lld's
+        # MinGW driver rejects the option.
+        linkopts = linkopts,
         linkshared = 1,
         tags = tags,
         target_compatible_with = arg_target_compatible_with + select({
